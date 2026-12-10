@@ -1,9 +1,27 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Manrope, Inter } from "next/font/google";
 import "./globals.css";
 
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "RentalCar",
+  title: {
+    default: "RentalCar",
+    template: "%s | RentalCar",
+  },
   description:
     "Find your perfect rental car. Reliable and budget-friendly rentals for any journey.",
 };
@@ -15,7 +33,7 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${manrope.variable} ${inter.variable}`}>{children}</body>
     </html>
   );
 }
