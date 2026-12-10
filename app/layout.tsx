@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Manrope, Inter } from "next/font/google";
+import styles from "./layout.module.css";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -33,7 +34,9 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
-      <body className={`${manrope.variable} ${inter.variable}`}>{children}</body>
+      <body className={`${manrope.variable} ${inter.variable} ${styles.body}`}>
+        <main className={styles.main}>{children}</main>
+      </body>
     </html>
   );
 }
