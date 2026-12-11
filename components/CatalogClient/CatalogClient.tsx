@@ -1,6 +1,6 @@
 "use client";
 
-import CarCard from "@/components/CarCard/CarCard";
+import CarList from "@/components/CarList/CarList";
 import { useCars } from "@/hooks/useCars";
 
 export default function CatalogClient() {
@@ -23,24 +23,10 @@ export default function CatalogClient() {
   }
 
   const cars = data.pages.flatMap((page) => page.cars);
-  const totalCars = data.pages[0]?.totalCars ?? 0;
 
   if (cars.length === 0) {
     return <p>No cars found.</p>;
   }
 
-  return (
-    <section aria-label="Available rental cars">
-      <p>Total available cars: {totalCars}</p>
-      <p>Loaded cars: {cars.length}</p>
-
-      <ul>
-        {cars.map((car) => (
-          <li key={car.id}>
-            <CarCard car={car} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  return <CarList cars={cars} />;
 }

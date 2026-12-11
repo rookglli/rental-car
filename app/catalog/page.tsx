@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Container from "@/components/Container/Container";
 import CatalogClient from "@/components/CatalogClient/CatalogClient";
+import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Catalog",
@@ -9,10 +10,12 @@ export const metadata: Metadata = {
 
 export default function CatalogPage() {
   return (
-    <Container>
-      <h1>Car Catalog</h1>
+    <div className={styles.page}>
+      <Container>
+        <h1 className={styles.title}>Car Catalog</h1>
 
-      <CatalogClient />
-    </Container>
+        <CatalogClient />
+      </Container>
+    </div>
   );
 }
