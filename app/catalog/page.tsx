@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Container from "@/components/Container/Container";
+import CatalogClient from "@/components/CatalogClient/CatalogClient";
 
 export const metadata: Metadata = {
   title: "Catalog",
@@ -10,6 +11,8 @@ export default function CatalogPage() {
   return (
     <Container>
       <h1>Car Catalog</h1>
+
+      <CatalogClient />
     </Container>
   );
 }
