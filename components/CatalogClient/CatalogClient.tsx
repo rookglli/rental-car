@@ -1,5 +1,6 @@
 "use client";
 
+import CarCard from "@/components/CarCard/CarCard";
 import { useCars } from "@/hooks/useCars";
 
 export default function CatalogClient() {
@@ -36,7 +37,7 @@ export default function CatalogClient() {
       <ul>
         {cars.map((car) => (
           <li key={car.id}>
-            {car.brand} {car.model}, {car.year} — ${car.rentalPrice}
+            <CarCard car={car} />
           </li>
         ))}
       </ul>
