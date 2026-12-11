@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Manrope, Inter } from "next/font/google";
 import Header from "@/components/Header/Header";
+import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
 import styles from "./layout.module.css";
 import "./globals.css";
 
@@ -36,9 +37,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
       <body className={`${manrope.variable} ${inter.variable} ${styles.body}`}>
-        <Header />
+        <TanStackProvider>
+          <Header />
 
-        <main className={styles.main}>{children}</main>
+          <main className={styles.main}>{children}</main>
+        </TanStackProvider>
       </body>
     </html>
   );
