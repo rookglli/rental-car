@@ -1,10 +1,5 @@
-import Container from "@/components/Container/Container";
+import Hero from "@/components/Hero/Hero";
 
 export default function HomePage() {
-  return (
-    <Container>
-      <h1>RentalCar</h1>
-      <p>Find your perfect rental car</p>
-    </Container>
-  );
+  return <Hero />;
 }
