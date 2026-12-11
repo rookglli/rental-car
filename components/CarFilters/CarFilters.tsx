@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import Select from "react-select";
-import type { CarFiltersResponse } from "@/types/car";
+import type { CarFilters as CarFiltersValues, CarFiltersResponse } from "@/types/car";
 import { selectStyles } from "./selectStyles";
 import type { SelectOption } from "./selectStyles";
 import styles from "./CarFilters.module.css";
@@ -10,15 +11,17 @@ import styles from "./CarFilters.module.css";
 interface CarFiltersProps {
   filtersData?: CarFiltersResponse;
   isLoading?: boolean;
+  onSearch: (filters: CarFiltersValues) => void;
 }
 
 const PRICE_STEP = 10;
 
-export default function CarFilters({ filtersData, isLoading = false }: CarFiltersProps) {
+export default function CarFilters({ filtersData, isLoading = false, onSearch }: CarFiltersProps) {
   const [brand, setBrand] = useState<SelectOption | null>(null);
   const [price, setPrice] = useState<SelectOption | null>(null);
   const [minMileage, setMinMileage] = useState("");
   const [maxMileage, setMaxMileage] = useState("");
+  const [mileageError, setMileageError] = useState("");
 
   const brandOptions: SelectOption[] =
     filtersData?.brands.map((brandName) => ({
@@ -46,19 +49,58 @@ export default function CarFilters({ filtersData, isLoading = false }: CarFilter
     }
   }
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const min = minMileage !== "" ? Number(minMileage) : undefined;
+    const max = maxMileage !== "" ? Number(maxMileage) : undefined;
+
+    if (
+      (min !== undefined && (!Number.isSafeInteger(min) || min < 0)) ||
+      (max !== undefined && (!Number.isSafeInteger(max) || max < 0))
+    ) {
+      setMileageError("Please enter a valid mileage.");
+      return;
+    }
+
+    if (min !== undefined && max !== undefined && min > max) {
+      setMileageError("Minimum mileage cannot exceed maximum mileage.");
+      return;
+    }
+
+    setMileageError("");
+
+    const filters: CarFiltersValues = {};
+
+    if (brand) {
+      filters.brand = brand.value;
+    }
+
+    if (price) {
+      filters.price = Number(price.value);
+    }
+
+    if (min !== undefined) {
+      filters.minMileage = min;
+    }
+
+    if (max !== undefined) {
+      filters.maxMileage = max;
+    }
+
+    onSearch(filters);
+  };
+
   const handleClear = () => {
     setBrand(null);
     setPrice(null);
     setMinMileage("");
     setMaxMileage("");
+    setMileageError("");
   };
 
   return (
-    <form
-      className={styles.form}
-      aria-label="Car filters"
-      onSubmit={(event) => event.preventDefault()}
-    >
+    <form className={styles.form} aria-label="Car filters" onSubmit={handleSubmit}>
       <div className={styles.field}>
         <label htmlFor="car-brand" className={styles.label}>
           Car brand
@@ -116,6 +158,8 @@ export default function CarFilters({ filtersData, isLoading = false }: CarFilter
             type="text"
             inputMode="numeric"
             aria-label="Minimum mileage"
+            aria-invalid={Boolean(mileageError)}
+            aria-describedby={mileageError ? "mileage-error" : undefined}
             placeholder="From"
             value={minMileage}
             onChange={(event) => {
@@ -123,6 +167,7 @@ export default function CarFilters({ filtersData, isLoading = false }: CarFilter
 
               if (/^\d*$/.test(value)) {
                 setMinMileage(value);
+                setMileageError("");
               }
             }}
             className={styles.mileageInput}
@@ -132,6 +177,8 @@ export default function CarFilters({ filtersData, isLoading = false }: CarFilter
             type="text"
             inputMode="numeric"
             aria-label="Maximum mileage"
+            aria-invalid={Boolean(mileageError)}
+            aria-describedby={mileageError ? "mileage-error" : undefined}
             placeholder="To"
             value={maxMileage}
             onChange={(event) => {
@@ -139,11 +186,18 @@ export default function CarFilters({ filtersData, isLoading = false }: CarFilter
 
               if (/^\d*$/.test(value)) {
                 setMaxMileage(value);
+                setMileageError("");
               }
             }}
             className={styles.mileageInput}
           />
         </div>
+
+        {mileageError && (
+          <p id="mileage-error" className={styles.error} role="alert">
+            {mileageError}
+          </p>
+        )}
       </div>
 
       <div className={styles.actions}>

@@ -1,12 +1,19 @@
 "use client";
 
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import CarFilters from "@/components/CarFilters/CarFilters";
 import CarList from "@/components/CarList/CarList";
-import { useCars } from "@/hooks/useCars";
+import { getCarsQueryKey, useCars } from "@/hooks/useCars";
 import { useCarFilters } from "@/hooks/useCarFilters";
+import type { CarFilters as CarFiltersValues } from "@/types/car";
 
 export default function CatalogClient() {
-  const { data, isPending, isError, refetch } = useCars();
+  const queryClient = useQueryClient();
+
+  const [appliedFilters, setAppliedFilters] = useState<CarFiltersValues>({});
+
+  const { data, isPending, isError, refetch } = useCars(appliedFilters);
 
   const {
     data: filtersData,
@@ -15,11 +22,20 @@ export default function CatalogClient() {
     refetch: refetchFilters,
   } = useCarFilters();
 
+  const handleSearch = (filters: CarFiltersValues) => {
+    void queryClient.resetQueries({
+      queryKey: getCarsQueryKey(filters),
+      exact: true,
+    });
+
+    setAppliedFilters(filters);
+  };
+
   const cars = data?.pages.flatMap((page) => page.cars) ?? [];
 
   return (
     <>
-      <CarFilters filtersData={filtersData} isLoading={isFiltersPending} />
+      <CarFilters filtersData={filtersData} isLoading={isFiltersPending} onSearch={handleSearch} />
 
       {isFiltersError && !filtersData && (
         <div role="alert">

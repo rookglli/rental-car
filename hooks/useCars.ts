@@ -6,9 +6,14 @@ import type { CarFilters } from "@/types/car";
 
 const CARS_PER_PAGE = 12;
 
+export function getCarsQueryKey(filters: CarFilters = {}) {
+  return ["cars", filters] as const;
+}
+
 export function useCars(filters: CarFilters = {}) {
   return useInfiniteQuery({
-    queryKey: ["cars", filters],
+    queryKey: getCarsQueryKey(filters),
+
     initialPageParam: 1,
 
     queryFn: ({ pageParam, signal }) =>
