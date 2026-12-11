@@ -1,0 +1,32 @@
+"use client";
+
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { fetchCars } from "@/lib/api/cars";
+import type { CarFilters } from "@/types/car";
+
+const CARS_PER_PAGE = 12;
+
+export function useCars(filters: CarFilters = {}) {
+  return useInfiniteQuery({
+    queryKey: ["cars", filters],
+    initialPageParam: 1,
+
+    queryFn: ({ pageParam, signal }) =>
+      fetchCars(
+        {
+          ...filters,
+          page: pageParam,
+          perPage: CARS_PER_PAGE,
+        },
+        signal,
+      ),
+
+    getNextPageParam: (lastPage) => {
+      if (lastPage.page < lastPage.totalPages) {
+        return lastPage.page + 1;
+      }
+
+      return undefined;
+    },
+  });
+}
