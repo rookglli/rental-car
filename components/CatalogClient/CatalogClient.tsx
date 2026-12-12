@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import CarFilters from "@/components/CarFilters/CarFilters";
 import CarList from "@/components/CarList/CarList";
+import EmptyState from "@/components/EmptyState/EmptyState";
 import Loader from "@/components/Loader/Loader";
 import LoadMoreButton from "@/components/LoadMoreButton/LoadMoreButton";
 import { getCarsQueryKey, useCars } from "@/hooks/useCars";
@@ -15,6 +16,8 @@ export default function CatalogClient() {
   const queryClient = useQueryClient();
 
   const [appliedFilters, setAppliedFilters] = useState<CarFiltersValues>({});
+
+  const [filtersResetKey, setFiltersResetKey] = useState(0);
 
   const {
     data,
@@ -45,6 +48,12 @@ export default function CatalogClient() {
     setAppliedFilters(filters);
   };
 
+  const handleReset = () => {
+    setFiltersResetKey((previousKey) => previousKey + 1);
+
+    handleSearch({});
+  };
+
   const handleLoadMore = () => {
     if (hasNextPage && !isFetching && !isPaused) {
       void fetchNextPage({
@@ -58,7 +67,12 @@ export default function CatalogClient() {
 
   return (
     <>
-      <CarFilters filtersData={filtersData} isLoading={isFiltersPending} onSearch={handleSearch} />
+      <CarFilters
+        key={filtersResetKey}
+        filtersData={filtersData}
+        isLoading={isFiltersPending}
+        onSearch={handleSearch}
+      />
 
       {isFiltersError && !filtersData && (
         <div role="alert">
@@ -93,8 +107,16 @@ export default function CatalogClient() {
                 />
               )}
             </>
-          ) : !showLoader ? (
-            <p>No cars found.</p>
+          ) : !showLoader && !isError ? (
+            <EmptyState onReset={handleReset} />
+          ) : isError && !showLoader ? (
+            <div role="alert">
+              <p>Failed to load cars. Please try again.</p>
+
+              <button type="button" onClick={() => void refetch()}>
+                Try again
+              </button>
+            </div>
           ) : null}
         </div>
 
