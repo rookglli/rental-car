@@ -97,6 +97,8 @@ export default function CarFilters({ filtersData, isLoading = false, onSearch }:
     setMinMileage("");
     setMaxMileage("");
     setMileageError("");
+
+    onSearch({});
   };
 
   return (

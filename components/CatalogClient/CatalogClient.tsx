@@ -4,16 +4,33 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import CarFilters from "@/components/CarFilters/CarFilters";
 import CarList from "@/components/CarList/CarList";
+import EmptyState from "@/components/EmptyState/EmptyState";
+import Loader from "@/components/Loader/Loader";
+import LoadMoreButton from "@/components/LoadMoreButton/LoadMoreButton";
 import { getCarsQueryKey, useCars } from "@/hooks/useCars";
 import { useCarFilters } from "@/hooks/useCarFilters";
 import type { CarFilters as CarFiltersValues } from "@/types/car";
+import styles from "./CatalogClient.module.css";
 
 export default function CatalogClient() {
   const queryClient = useQueryClient();
 
   const [appliedFilters, setAppliedFilters] = useState<CarFiltersValues>({});
 
-  const { data, isPending, isError, refetch } = useCars(appliedFilters);
+  const [filtersResetKey, setFiltersResetKey] = useState(0);
+
+  const {
+    data,
+    isPending,
+    isError,
+    isFetching,
+    isPaused,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useCars(appliedFilters);
 
   const {
     data: filtersData,
@@ -31,11 +48,31 @@ export default function CatalogClient() {
     setAppliedFilters(filters);
   };
 
+  const handleReset = () => {
+    setFiltersResetKey((previousKey) => previousKey + 1);
+
+    handleSearch({});
+  };
+
+  const handleLoadMore = () => {
+    if (hasNextPage && !isFetching && !isPaused) {
+      void fetchNextPage({
+        cancelRefetch: false,
+      });
+    }
+  };
+
   const cars = data?.pages.flatMap((page) => page.cars) ?? [];
+  const showLoader = isPending || isFetching || isPaused;
 
   return (
     <>
-      <CarFilters filtersData={filtersData} isLoading={isFiltersPending} onSearch={handleSearch} />
+      <CarFilters
+        key={filtersResetKey}
+        filtersData={filtersData}
+        isLoading={isFiltersPending}
+        onSearch={handleSearch}
+      />
 
       {isFiltersError && !filtersData && (
         <div role="alert">
@@ -47,21 +84,49 @@ export default function CatalogClient() {
         </div>
       )}
 
-      {isPending ? (
-        <p role="status">Loading cars...</p>
-      ) : isError && !data ? (
-        <div role="alert">
-          <p>Failed to load cars. Please try again.</p>
+      <div className={styles.results}>
+        <div aria-busy={showLoader}>
+          {isPending ? null : isError && !data ? (
+            <div role="alert">
+              <p>Failed to load cars. Please try again.</p>
 
-          <button type="button" onClick={() => void refetch()}>
-            Try again
-          </button>
+              <button type="button" onClick={() => void refetch()}>
+                Try again
+              </button>
+            </div>
+          ) : cars.length > 0 ? (
+            <>
+              <CarList cars={cars} />
+
+              {hasNextPage && (
+                <LoadMoreButton
+                  onLoadMore={handleLoadMore}
+                  isLoading={isFetchingNextPage}
+                  isDisabled={isFetching || isPaused}
+                  hasError={isFetchNextPageError}
+                />
+              )}
+            </>
+          ) : !showLoader && !isError ? (
+            <EmptyState onReset={handleReset} />
+          ) : isError && !showLoader ? (
+            <div role="alert">
+              <p>Failed to load cars. Please try again.</p>
+
+              <button type="button" onClick={() => void refetch()}>
+                Try again
+              </button>
+            </div>
+          ) : null}
         </div>
-      ) : cars.length > 0 ? (
-        <CarList cars={cars} />
-      ) : (
-        <p>No cars found.</p>
-      )}
+
+        {showLoader && (
+          <Loader
+            title={isPaused ? "Waiting for connection..." : undefined}
+            description={isPaused ? "Please check your internet connection." : undefined}
+          />
+        )}
+      </div>
     </>
   );
 }
