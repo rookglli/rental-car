@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import CarFilters from "@/components/CarFilters/CarFilters";
 import CarList from "@/components/CarList/CarList";
+import LoadMoreButton from "@/components/LoadMoreButton/LoadMoreButton";
 import { getCarsQueryKey, useCars } from "@/hooks/useCars";
 import { useCarFilters } from "@/hooks/useCarFilters";
 import type { CarFilters as CarFiltersValues } from "@/types/car";
@@ -13,7 +14,17 @@ export default function CatalogClient() {
 
   const [appliedFilters, setAppliedFilters] = useState<CarFiltersValues>({});
 
-  const { data, isPending, isError, refetch } = useCars(appliedFilters);
+  const {
+    data,
+    isPending,
+    isError,
+    isFetching,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useCars(appliedFilters);
 
   const {
     data: filtersData,
@@ -29,6 +40,14 @@ export default function CatalogClient() {
     });
 
     setAppliedFilters(filters);
+  };
+
+  const handleLoadMore = () => {
+    if (hasNextPage && !isFetching) {
+      void fetchNextPage({
+        cancelRefetch: false,
+      });
+    }
   };
 
   const cars = data?.pages.flatMap((page) => page.cars) ?? [];
@@ -58,7 +77,18 @@ export default function CatalogClient() {
           </button>
         </div>
       ) : cars.length > 0 ? (
-        <CarList cars={cars} />
+        <>
+          <CarList cars={cars} />
+
+          {hasNextPage && (
+            <LoadMoreButton
+              onLoadMore={handleLoadMore}
+              isLoading={isFetchingNextPage}
+              isDisabled={isFetching}
+              hasError={isFetchNextPageError}
+            />
+          )}
+        </>
       ) : (
         <p>No cars found.</p>
       )}
