@@ -8,6 +8,7 @@ import {
   LuRoute,
   LuSettings,
 } from "react-icons/lu";
+import BookingForm from "@/components/BookingForm/BookingForm";
 import type { Car } from "@/types/car";
 import { getCarArticle } from "@/utils/getCarArticle";
 import styles from "./CarDetails.module.css";
@@ -60,6 +61,8 @@ export default function CarDetails({ car }: CarDetailsProps) {
             className={styles.image}
           />
         </div>
+
+        <BookingForm />
       </div>
 
       <div className={styles.information}>
