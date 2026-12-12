@@ -1,0 +1,9 @@
+.page {
+  position: relative;
+
+  min-height: calc(100svh - var(--header-height));
+  padding-top: 80px;
+  padding-bottom: 96px;
+
+  background-color: var(--color-gray-200);
+}

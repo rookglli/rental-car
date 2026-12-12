@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,9 +18,39 @@ const navigationLinks = [
   },
 ];
 
-export default function Header() {
+interface NavigationLinksProps {
+  pathname?: string | null;
+}
+
+function NavigationLinks({ pathname }: NavigationLinksProps) {
+  return (
+    <ul className={styles.navList}>
+      {navigationLinks.map(({ href, label }) => {
+        const isActive = pathname === href;
+
+        return (
+          <li key={href}>
+            <Link
+              href={href}
+              className={`${styles.navLink}${isActive ? ` ${styles.active}` : ""}`}
+              aria-current={isActive ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ActiveNavigation() {
   const pathname = usePathname();
 
+  return <NavigationLinks pathname={pathname} />;
+}
+
+export default function Header() {
   return (
     <header className={styles.header}>
       <Container className={styles.container}>
@@ -28,23 +59,9 @@ export default function Header() {
         </Link>
 
         <nav aria-label="Main navigation">
-          <ul className={styles.navList}>
-            {navigationLinks.map(({ href, label }) => {
-              const isActive = pathname === href;
-
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className={`${styles.navLink}${isActive ? ` ${styles.active}` : ""}`}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <Suspense fallback={<NavigationLinks />}>
+            <ActiveNavigation />
+          </Suspense>
         </nav>
       </Container>
     </header>
