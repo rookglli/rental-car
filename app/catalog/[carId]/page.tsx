@@ -7,8 +7,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Car Details",
-  description:
-    "Explore car specifications, rental conditions and booking information.",
+  description: "Explore car specifications, rental conditions and booking information.",
 };
 
 interface CarDetailsPageProps {
@@ -17,17 +16,13 @@ interface CarDetailsPageProps {
   }>;
 }
 
-async function CarDetailsContent({
-  params,
-}: CarDetailsPageProps) {
+async function CarDetailsContent({ params }: CarDetailsPageProps) {
   const { carId } = await params;
 
   return <CarDetailsClient carId={carId} />;
 }
 
-export default function CarDetailsPage({
-  params,
-}: CarDetailsPageProps) {
+export default function CarDetailsPage({ params }: CarDetailsPageProps) {
   return (
     <div className={styles.page}>
       <Container>

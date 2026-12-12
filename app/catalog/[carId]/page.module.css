@@ -2,8 +2,15 @@
   position: relative;
 
   min-height: calc(100svh - var(--header-height));
-  padding-top: 80px;
-  padding-bottom: 96px;
+  padding-top: 84px;
+  padding-bottom: 176px;
 
   background-color: var(--color-gray-200);
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
 }

@@ -2,27 +2,22 @@
 
 import Link from "next/link";
 import { isAxiosError } from "axios";
+import CarDetails from "@/components/CarDetails/CarDetails";
 import Loader from "@/components/Loader/Loader";
 import { useCarDetails } from "@/hooks/useCarDetails";
+import styles from "./CarDetailsClient.module.css";
 
 interface CarDetailsClientProps {
   carId: string;
 }
 
-export default function CarDetailsClient({
-  carId,
-}: CarDetailsClientProps) {
-  const { data: car, isPending, isError, isPaused, error, refetch } =
-    useCarDetails(carId);
+export default function CarDetailsClient({ carId }: CarDetailsClientProps) {
+  const { data: car, isPending, isError, isPaused, error, refetch } = useCarDetails(carId);
 
   if (isPending) {
     return (
       <Loader
-        title={
-          isPaused
-            ? "Waiting for connection..."
-            : "Loading car details..."
-        }
+        title={isPaused ? "Waiting for connection..." : "Loading car details..."}
         description={
           isPaused
             ? "Please check your internet connection."
@@ -33,35 +28,31 @@ export default function CarDetailsClient({
   }
 
   if (isError && !car) {
-    const isNotFound =
-      isAxiosError(error) && error.response?.status === 404;
+    const isNotFound = isAxiosError(error) && error.response?.status === 404;
 
     return (
-      <section role="alert">
-        <h1>
-          {isNotFound
-            ? "Car not found"
-            : "Failed to load car details"}
+      <section className={styles.error} role="alert">
+        <h1 className={styles.title}>
+          {isNotFound ? "Car not found" : "Failed to load car details"}
         </h1>
 
-        <p>
+        <p className={styles.description}>
           {isNotFound
             ? "The requested car could not be found."
             : "Something went wrong. Please try again."}
         </p>
 
-        {!isNotFound && (
-          <button
-            type="button"
-            onClick={() => void refetch()}
-          >
-            Try again
-          </button>
-        )}
+        <div className={styles.actions}>
+          {!isNotFound && (
+            <button type="button" className={styles.button} onClick={() => void refetch()}>
+              Try again
+            </button>
+          )}
 
-        <p>
-          <Link href="/catalog">Back to catalog</Link>
-        </p>
+          <Link href="/catalog" className={styles.button}>
+            Back to catalog
+          </Link>
+        </div>
       </section>
     );
   }
@@ -70,49 +61,5 @@ export default function CarDetailsClient({
     return null;
   }
 
-  return (
-    <article>
-      <h1>
-        {car.brand} {car.model}, {car.year}
-      </h1>
-
-      <p>Price: ${car.rentalPrice}</p>
-
-      <p>
-        Location: {car.location.city}, {car.location.country}
-      </p>
-
-      <p>{car.description}</p>
-
-      <h2>Rental Conditions:</h2>
-
-      <ul>
-        {car.rentalConditions.map((condition, index) => (
-          <li key={`${condition}-${index}`}>
-            {condition}
-          </li>
-        ))}
-      </ul>
-
-      <h2>Car Specifications:</h2>
-
-      <ul>
-        <li>Year: {car.year}</li>
-        <li>Type: {car.type}</li>
-        <li>Fuel Consumption: {car.fuelConsumption}</li>
-        <li>Engine: {car.engine}</li>
-        <li>Mileage: {car.mileage} km</li>
-      </ul>
-
-      <h2>Features</h2>
-
-      <ul>
-        {car.features.map((feature, index) => (
-          <li key={`${feature}-${index}`}>
-            {feature}
-          </li>
-        ))}
-      </ul>
-    </article>
-  );
+  return <CarDetails car={car} />;
 }
