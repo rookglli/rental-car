@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Manrope, Inter } from "next/font/google";
 import Header from "@/components/Header/Header";
 import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
+import ToastNotifications from "@/components/ToastNotifications/ToastNotifications";
 import styles from "./layout.module.css";
 import "./globals.css";
 
@@ -41,6 +42,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
           <Header />
 
           <main className={styles.main}>{children}</main>
+
+          <ToastNotifications />
         </TanStackProvider>
       </body>
     </html>
