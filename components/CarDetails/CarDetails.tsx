@@ -62,7 +62,7 @@ export default function CarDetails({ car }: CarDetailsProps) {
           />
         </div>
 
-        <BookingForm />
+        <BookingForm key={car.id} carId={car.id} />
       </div>
 
       <div className={styles.information}>

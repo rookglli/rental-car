@@ -170,20 +170,42 @@
   color: var(--color-white);
   background-color: var(--color-accent);
 
-  transition: background-color var(--transition-duration) var(--transition-timing);
+  transition:
+    background-color var(--transition-duration) var(--transition-timing),
+    opacity var(--transition-duration) var(--transition-timing);
 }
 
-.button:hover,
-.button:focus-visible {
+.button:not(:disabled):hover,
+.button:not(:disabled):focus-visible {
   background-color: var(--color-accent-hover);
 }
 
-.previewStatus {
+.button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.input:read-only,
+.textarea:read-only {
+  cursor: default;
+}
+
+.successStatus {
   font-size: 14px;
+  font-weight: 500;
   line-height: 20px;
   text-align: center;
 
-  color: var(--color-secondary);
+  color: #067647;
+}
+
+.errorStatus {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+
+  color: var(--color-error);
 }
 
 @media (max-width: 560px) {
