@@ -4,9 +4,11 @@ import { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LuCircleAlert } from "react-icons/lu";
+import toast from "react-hot-toast";
 import { useBooking } from "@/hooks/useBooking";
 import { bookingSchema } from "@/schemas/bookingSchema";
 import type { BookingRequest } from "@/types/booking";
+import { getBookingErrorMessage } from "@/utils/getBookingErrorMessage";
 import styles from "./BookingForm.module.css";
 
 interface BookingFormProps {
@@ -16,11 +18,12 @@ interface BookingFormProps {
 export default function BookingForm({ carId }: BookingFormProps) {
   const submissionLock = useRef(false);
 
-  const { mutateAsync, isPending, isSuccess, isError, data } = useBooking(carId);
+  const { mutateAsync, isPending } = useBooking(carId);
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<BookingRequest>({
     resolver: zodResolver(bookingSchema),
@@ -37,22 +40,6 @@ export default function BookingForm({ carId }: BookingFormProps) {
 
   const isBusy = isPending || isSubmitting;
 
-  const onSubmit = async (booking: BookingRequest) => {
-    if (submissionLock.current) {
-      return;
-    }
-
-    submissionLock.current = true;
-
-    try {
-      await mutateAsync(booking);
-    } catch {
-      // The mutation error is handled through isError.
-    } finally {
-      submissionLock.current = false;
-    }
-  };
-
   return (
     <section className={styles.booking} aria-labelledby="booking-title">
       <h2 id="booking-title" className={styles.title}>
@@ -63,8 +50,34 @@ export default function BookingForm({ carId }: BookingFormProps) {
 
       <form
         className={styles.form}
-        onSubmit={(event) => {
-          void handleSubmit(onSubmit)(event);
+        onSubmit={async (event) => {
+          event.preventDefault();
+
+          if (submissionLock.current) {
+            return;
+          }
+
+          submissionLock.current = true;
+
+          let bookingSent = false;
+
+          try {
+            await handleSubmit(async (booking) => {
+              await mutateAsync(booking);
+
+              bookingSent = true;
+            })(event);
+
+            if (bookingSent) {
+              reset();
+
+              toast.success("Booking request sent successfully! We will contact you soon.");
+            }
+          } catch (error: unknown) {
+            toast.error(getBookingErrorMessage(error));
+          } finally {
+            submissionLock.current = false;
+          }
         }}
         aria-busy={isBusy}
         noValidate
@@ -163,18 +176,6 @@ export default function BookingForm({ carId }: BookingFormProps) {
         <button type="submit" className={styles.button} disabled={isBusy}>
           {isBusy ? "Sending..." : "Send"}
         </button>
-
-        {!isBusy && isSuccess && data && (
-          <p className={styles.successStatus} role="status">
-            {data.message}
-          </p>
-        )}
-
-        {!isBusy && isError && (
-          <p className={styles.errorStatus} role="alert">
-            Unable to confirm your booking request. Please check your connection.
-          </p>
-        )}
       </form>
     </section>
   );
