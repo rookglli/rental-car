@@ -13,8 +13,8 @@ export default function EmptyState({ onReset }: EmptyStateProps) {
       <Image
         src="/images/rental-car-empty.png"
         alt=""
-        width={408}
-        height={408}
+        width={518}
+        height={518}
         className={styles.image}
       />
 

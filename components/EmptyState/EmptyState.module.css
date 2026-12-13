@@ -7,12 +7,14 @@
 }
 
 .image {
-  width: 408px;
+  width: 518px;
   max-width: 100%;
   height: auto;
-  margin-bottom: 32px;
+  margin-top: -54px;
+  margin-bottom: -60px;
 
   object-fit: contain;
+  pointer-events: none;
 }
 
 .title {
@@ -27,11 +29,11 @@
 
 .description {
   max-width: 340px;
-  margin-bottom: 40px;
+  margin-bottom: 44px;
 
   font-size: 16px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
 
   color: var(--color-primary);
 }
@@ -63,4 +65,15 @@
 .button:focus-visible {
   border-color: var(--color-accent-hover);
   background-color: var(--color-gray-100);
+}
+
+@media (max-width: 560px) {
+  .image {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .description {
+    margin-bottom: 32px;
+  }
 }
