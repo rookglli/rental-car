@@ -63,7 +63,16 @@ export default function CatalogClient() {
   };
 
   const cars = data?.pages.flatMap((page) => page.cars) ?? [];
+
   const showLoader = isPending || isFetching || isPaused;
+
+  const showFiltersError = isFiltersError && !filtersData;
+
+  const showCarsError = !isPending && isError && (!data || (cars.length === 0 && !showLoader));
+
+  const showCars = !isPending && !showCarsError && cars.length > 0;
+
+  const showEmptyState = !showLoader && !isError && cars.length === 0;
 
   return (
     <>
@@ -74,7 +83,7 @@ export default function CatalogClient() {
         onSearch={handleSearch}
       />
 
-      {isFiltersError && !filtersData && (
+      {showFiltersError && (
         <div role="alert">
           <p>Failed to load filters.</p>
 
@@ -86,7 +95,7 @@ export default function CatalogClient() {
 
       <div className={styles.results}>
         <div aria-busy={showLoader}>
-          {isPending ? null : isError && !data ? (
+          {showCarsError && (
             <div role="alert">
               <p>Failed to load cars. Please try again.</p>
 
@@ -94,7 +103,9 @@ export default function CatalogClient() {
                 Try again
               </button>
             </div>
-          ) : cars.length > 0 ? (
+          )}
+
+          {showCars && (
             <>
               <CarList cars={cars} />
 
@@ -107,17 +118,9 @@ export default function CatalogClient() {
                 />
               )}
             </>
-          ) : !showLoader && !isError ? (
-            <EmptyState onReset={handleReset} />
-          ) : isError && !showLoader ? (
-            <div role="alert">
-              <p>Failed to load cars. Please try again.</p>
+          )}
 
-              <button type="button" onClick={() => void refetch()}>
-                Try again
-              </button>
-            </div>
-          ) : null}
+          {showEmptyState && <EmptyState onReset={handleReset} />}
         </div>
 
         {showLoader && (
