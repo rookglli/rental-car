@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
+import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import Container from "@/components/Container/Container";
 import CarDetailsClient from "@/components/CarDetailsClient/CarDetailsClient";
 import Loader from "@/components/Loader/Loader";
@@ -12,13 +13,15 @@ interface CarDetailsPageProps {
   }>;
 }
 
+const getCarForRequest = cache((carId: string) => fetchCarById(carId));
+
 export async function generateMetadata({ params }: CarDetailsPageProps): Promise<Metadata> {
   const { carId } = await params;
 
   const pageUrl = `/catalog/${encodeURIComponent(carId)}`;
 
   try {
-    const car = await fetchCarById(carId);
+    const car = await getCarForRequest(carId);
 
     const title = `${car.brand} ${car.model}, ${car.year}`;
 
@@ -90,7 +93,25 @@ export async function generateMetadata({ params }: CarDetailsPageProps): Promise
 async function CarDetailsContent({ params }: CarDetailsPageProps) {
   const { carId } = await params;
 
-  return <CarDetailsClient carId={carId} />;
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60 * 1000,
+        retry: false,
+      },
+    },
+  });
+
+  await queryClient.prefetchQuery({
+    queryKey: ["car", carId],
+    queryFn: () => getCarForRequest(carId),
+  });
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <CarDetailsClient carId={carId} />
+    </HydrationBoundary>
+  );
 }
 
 export default function CarDetailsPage({ params }: CarDetailsPageProps) {
