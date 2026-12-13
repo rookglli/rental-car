@@ -13,6 +13,8 @@
 A car rental application with server-side filtering, pagination,
 dynamic vehicle pages and an integrated booking system.
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-00AAD4?style=for-the-badge&logo=vercel&logoColor=white)](https://rental-car-five-inky.vercel.app/)
+
 [Explore the Features](#features) ·
 [Getting Started](#getting-started) ·
 [API Integration](#api-integration)
@@ -373,10 +375,12 @@ The project follows the following development practices:
 
 ## Deployment
 
-The application is prepared for deployment on Vercel.
+RentalCar is deployed on Vercel.
 
-The production environment requires the same public API configuration
-used during local development.
+**Live application:** [rental-car-five-inky.vercel.app](https://rental-car-five-inky.vercel.app/)
+
+The production environment uses the public car rental API configuration
+as described in the Environment Variables section.
 
 ## Project Information
 
